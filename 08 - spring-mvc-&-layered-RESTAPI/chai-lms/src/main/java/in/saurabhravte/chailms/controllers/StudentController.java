@@ -1,56 +1,75 @@
 package in.saurabhravte.chailms.controllers;
 
 import in.saurabhravte.chailms.dtos.StudentDTO;
+import in.saurabhravte.chailms.entities.StudentEntity;
+import in.saurabhravte.chailms.repositories.StudentRepository;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDate;
-//import java.util.List;
 
 @RestController
 public class StudentController {
 
+    private final StudentRepository studentRepository;
+
+    StudentController(StudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
+    }
+
     @GetMapping("/rollnumber")
-    public String getRollNumber(){
+    public String getRollNumber() {
         return "CSE20261234";
     }
 
     @GetMapping("/students/{studentId}")
-    public StudentDTO getStudentById(
-            @PathVariable Long studentId
-    ){
-        return new StudentDTO(studentId,"Saurabh","saurabh@gmail.com", 25, LocalDate.of(2019,12,1),true);
+    public StudentEntity getStudentById(@PathVariable Long studentId) {
+        return studentRepository.findById(studentId).orElse(null);
     }
 
     @GetMapping("/students")
     public String getStudent(
             @RequestParam(required = false) Integer age,
             @RequestParam(required = false) String sortBy
-    ){
-        return "Student deatails, age:: " + age + " sort by :: " + sortBy;
+    ) {
+        return "Student details, age:: " + age + " sort by :: " + sortBy;
     }
 
     @PostMapping("/students")
-    public StudentDTO createStudent(
-            @RequestBody StudentDTO student
-    ){
-        student.setId(123L);
-        return student;
+    public StudentDTO createStudent(@RequestBody StudentDTO student) {
+
+        // DTO -> Entity
+        StudentEntity entity = new StudentEntity(
+                null,
+                student.getName(),
+                student.getEmail(),
+                student.getAge(),
+                student.getDateOfJoining(),
+                student.getIsActive()
+        );
+
+        StudentEntity saved = studentRepository.save(entity);
+
+        // Entity -> DTO
+        return new StudentDTO(
+                saved.getId(),
+                saved.getName(),
+                saved.getEmail(),
+                saved.getAge(),
+                saved.getDateOfJoining(),
+                saved.getIsActive()
+        );
     }
 
-    @PutMapping
-    public String updateStudent(){
+    @PutMapping("/students/{studentId}")
+    public String updateStudent(@PathVariable Long studentId) {
         return "Student updated";
     }
 
-    @PatchMapping
-    public String patchStudentDetails(){
+    @PatchMapping("/students/{studentId}")
+    public String patchStudentDetails(@PathVariable Long studentId) {
         return "Student details patched";
     }
 
-    @DeleteMapping 
-    public String deleteStudent(){
+    @DeleteMapping("/students/{studentId}")
+    public String deleteStudent(@PathVariable Long studentId) {
         return "Student deleted";
     }
-
-
 }
