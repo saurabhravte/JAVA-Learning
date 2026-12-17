@@ -3,59 +3,36 @@ package in.saurabhravte.chailms.controllers;
 import in.saurabhravte.chailms.dtos.StudentDTO;
 import in.saurabhravte.chailms.entities.StudentEntity;
 import in.saurabhravte.chailms.repositories.StudentRepository;
+import in.saurabhravte.chailms.services.StudentService;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 public class StudentController {
+    private final StudentService studentService;
 
-    private final StudentRepository studentRepository;
-
-    StudentController(StudentRepository studentRepository) {
-        this.studentRepository = studentRepository;
+    StudentController(StudentService studentService) {
+        this.studentService = studentService;
     }
 
-    @GetMapping("/rollnumber")
-    public String getRollNumber() {
-        return "CSE20261234";
-    }
+
+
 
     @GetMapping("/students/{studentId}")
-    public StudentEntity getStudentById(@PathVariable Long studentId) {
-        return studentRepository.findById(studentId).orElse(null);
+    public StudentDTO getStudentById(@PathVariable Long studentId) {
+        return  studentService.getStudentById(studentId);
+
     }
 
     @GetMapping("/students")
-    public String getStudent(
-            @RequestParam(required = false) Integer age,
-            @RequestParam(required = false) String sortBy
-    ) {
-        return "Student details, age:: " + age + " sort by :: " + sortBy;
+    public List<StudentDTO> getStudent( ) {
+        return studentService.getAllStudents();
     }
 
     @PostMapping("/students")
-    public StudentDTO createStudent(@RequestBody StudentDTO student) {
-
-        // DTO -> Entity
-        StudentEntity entity = new StudentEntity(
-                null,
-                student.getName(),
-                student.getEmail(),
-                student.getAge(),
-                student.getDateOfJoining(),
-                student.getIsActive()
-        );
-
-        StudentEntity saved = studentRepository.save(entity);
-
-        // Entity -> DTO
-        return new StudentDTO(
-                saved.getId(),
-                saved.getName(),
-                saved.getEmail(),
-                saved.getAge(),
-                saved.getDateOfJoining(),
-                saved.getIsActive()
-        );
+    public StudentDTO createStudent(@RequestBody StudentEntity student) {
+        return studentService.createStudent(student);
     }
 
     @PutMapping("/students/{studentId}")
